@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>克苏鲁的呼唤 - 调查员角色生成器</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--card:#111118;--input:#181822;--pri:#d4c5a0;--sec:#8a7e65;--dim:#5a5240;--green:#2d5a3d;--teal:#1a6b5a;--red:#6b1a1a;--gold:#b8960c;--border:#252535;--border2:#3d3525}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--pri);font-family:'Noto Serif SC',serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(45,90,61,.08) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(26,107,90,.06) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(107,26,26,.05) 0%,transparent 50%);pointer-events:none;z-index:0}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.pt{position:absolute;width:2px;height:2px;background:var(--sec);border-radius:50%;opacity:0;animation:fp 8s infinite}
+@keyframes fp{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:.5}90%{opacity:.1}100%{opacity:0;transform:translateY(-10vh) scale(1)}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px}
+.hdr{text-align:center;padding:30px 0 20px}
+.hdr::after{content:'';display:block;width:260px;height:2px;margin:16px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.eye{width:70px;height:70px;margin:0 auto 10px;animation:ep 4s ease-in-out infinite}
+@keyframes ep{0%,100%{filter:drop-shadow(0 0 8px rgba(45,90,61,.4))}50%{filter:drop-shadow(0 0 20px rgba(26,107,90,.4))}}
+.hdr h1{font-family:'Cinzel',serif;font-size:2.2rem;font-weight:900;color:var(--pri);letter-spacing:5px;text-shadow:0 0 30px rgba(45,90,61,.5)}
+.hdr .sub{font-family:'Cinzel',serif;font-size:.9rem;color:var(--sec);letter-spacing:3px;margin-top:6px}
+.sec{background:var(--card);border:1px solid var(--border);padding:24px;margin-bottom:20px;position:relative}
+.sec::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--green),var(--teal),transparent)}
+.stitle{font-family:'Cinzel',serif;font-size:1.15rem;color:var(--gold);letter-spacing:2px;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border2);text-transform:uppercase}
+.btn{padding:10px 28px;font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:2px;cursor:pointer;transition:all .3s;text-transform:uppercase;border:none;outline:none}
+.btn1{background:linear-gradient(135deg,var(--green),var(--teal));color:var(--pri);border:1px solid var(--teal)}
+.btn1:hover{box-shadow:0 0 18px rgba(45,90,61,.4),0 0 35px rgba(26,107,90,.2);transform:translateY(-1px)}
+.btn2{background:transparent;color:var(--sec);border:1px solid var(--border2)}
+.btn2:hover{border-color:var(--gold);color:var(--gold)}
+.btn3{background:linear-gradient(135deg,var(--red),#4a1a2a);color:var(--pri);border:1px solid #8b3a3a}
+.btn3:hover{box-shadow:0 0 20px rgba(107,26,26,.5);transform:translateY(-1px)}
+.acts{display:flex;gap:14px;justify-content:center;margin:24px 0;flex-wrap:wrap}
+.fg{margin-bottom:16px}
+.fl{display:block;font-family:'Cinzel',serif;font-size:.78rem;color:var(--sec);letter-spacing:1.5px;margin-bottom:6px;text-transform:uppercase}
+.fi,.fs{width:100%;background:var(--input);border:1px solid var(--border);color:var(--pri);padding:10px 14px;font-family:'Noto Serif SC',serif;font-size:.9rem;transition:all .3s;outline:none}
+.fi:focus,.fs:focus{border-color:var(--teal);box-shadow:0 0 8px rgba(26,107,90,.3)}
+.fs{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%238a7e65' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+.fs option{background:var(--input);color:var(--pri)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ac{background:var(--input);border:1px solid var(--border);padding:12px;text-align:center;transition:all .3s}
+.ac:hover{border-color:var(--teal);box-shadow:0 0 12px rgba(26,107,90,.2)}
+.ac .an{font-family:'Cinzel',serif;font-size:.7rem;color:var(--sec);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px}
+.ac .av{font-family:'Cinzel',serif;font-size:1.8rem;font-weight:700;color:var(--gold)}
+.ac .ah{font-size:.75rem;color:var(--dim);margin-top:3px}
+.ac .ad{font-size:.65rem;color:var(--dim);margin-top:2px;font-style:italic}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.di{background:var(--input);border:1px solid var(--border);padding:10px;text-align:center}
+.di .dl{font-family:'Cinzel',serif;font-size:.65rem;color:var(--sec);letter-spacing:1px;text-transform:uppercase}
+.di .dv{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;margin-top:3px}
+.di.hp .dv{color:#c0392b}.di.san .dv{color:#27ae60}.di.mp .dv{color:#2980b9}
+.db{background:rgba(26,107,90,.08);border:1px solid rgba(26,107,90,.2);border-left:3px solid var(--teal);padding:14px 16px;margin-top:10px;font-size:.85rem;line-height:1.8;color:var(--pri);display:none;animation:fi .3s ease}
+.db.show{display:block}
+.db .dt{font-family:'Cinzel',serif;color:var(--gold);font-size:.85rem;letter-spacing:1px;margin-bottom:6px}
+@keyframes fi{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.ae{background:rgba(107,26,26,.1);border:1px solid rgba(107,26,26,.3);border-left:3px solid var(--red);padding:10px 14px;margin-top:10px;font-size:.8rem;color:var(--pri);line-height:1.6;display:none}
+.ae.show{display:block;animation:fi .3s ease}
+.era-t{display:flex;gap:0;margin-bottom:18px}
+.et{flex:1;padding:12px;background:var(--input);border:1px solid var(--border);color:var(--sec);font-family:'Cinzel',serif;font-size:.8rem;letter-spacing:1px;cursor:pointer;transition:all .3s;text-align:center;text-transform:uppercase}
+.et:hover{color:var(--pri)}.et.on{background:var(--green);border-color:var(--teal);color:var(--pri);box-shadow:0 0 12px rgba(45,90,61,.3)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{background:rgba(26,107,90,.15);border:1px solid rgba(26,107,90,.3);padding:3px 10px;font-size:.78rem;color:var(--pri)}
+.tag.i{background:rgba(184,150,12,.1);border-color:rgba(184,150,12,.3)}
+.tag.w{background:rgba(107,26,26,.12);border-color:rgba(107,26,26,.3);font-size:.72rem}
+.crd{display:flex;align-items:center;gap:16px;margin-top:12px;padding:12px;background:rgba(184,150,12,.04);border:1px solid rgba(184,150,12,.15)}
+.crd .cl{font-family:'Cinzel',serif;font-size:.75rem;color:var(--gold);letter-spacing:1px;min-width:100px}
+.crd .cb{flex:1;height:6px;background:var(--input);overflow:hidden}
+.crd .cf{height:100%;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .5s}
+.sf{margin-bottom:10px}
+.sf label{font-family:'Cinzel',serif;font-size:.65rem;color:var(--sec);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:3px}
+.sf .sv{font-size:.9rem;color:var(--pri);padding:7px 10px;background:var(--input);border:1px solid var(--border)}
+.sheet{background:var(--card);border:2px solid var(--teal);padding:24px;display:none;animation:fi .5s ease}
+.sheet.show{display:block}
+.sheet .sht{font-family:'Cinzel',serif;font-size:1.3rem;color:var(--gold);text-align:center;letter-spacing:3px;margin-bottom:18px;text-transform:uppercase}
+.sr{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sr .sf{flex:1;min-width:120px}
+@media(max-width:768px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.hdr h1{font-size:1.5rem;letter-spacing:2px}.sec{padding:16px}.acts{flex-direction:column}.acts .btn{width:100%}.era-t{flex-wrap:wrap}.et{font-size:.7rem}}
+@media(max-width:480px){.g2,.g3,.g4{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2)}::-webkit-scrollbar-thumb:hover{background:var(--sec)}
+.rng{animation:ds .1s infinite}@keyframes ds{0%{transform:translate(0)}25%{transform:translate(-2px,2px)}50%{transform:translate(2px,-2px)}75%{transform:translate(-2px,-2px)}100%{transform:translate(2px,2px)}}
+
+/* ===== CTHULHU REVELATION ANIMATION ===== */
+#cthulhuOverlay{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s}
+#cthulhuOverlay.active{opacity:1;pointer-events:all}
+#cthulhuOverlay .co-bg{position:absolute;inset:0;background:#000}
+#cthulhuOverlay .co-eye{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;opacity:0;transition:opacity 1.5s ease .5s}
+#cthulhuOverlay .co-eye.open{opacity:1}
+#cthulhuOverlay .co-eye.wide{opacity:1;filter:drop-shadow(0 0 40px rgba(26,107,90,.8)) drop-shadow(0 0 80px rgba(107,26,26,.5))}
+#cthulhuOverlay .co-eye.burst{opacity:0;transition:opacity .2s}
+
+/* Glitch layers */
+.co-glitch{position:absolute;inset:0;overflow:hidden;opacity:0}
+.co-glitch.show{opacity:1}
+.co-glitch .g-line{position:absolute;left:0;width:100%;background:rgba(26,107,90,.15);height:2px;animation:glitchLine .15s linear infinite alternate}
+@keyframes glitchLine{0%{transform:translateX(-5%)}100%{transform:translateX(5%)}}
+
+.co-glitch .g-block{position:absolute;width:100%;height:30px;background:rgba(212,197,160,.05);animation:glitchBlock .2s steps(2) infinite}
+@keyframes glitchBlock{0%{clip-path:inset(40% 0 60% 0)}50%{clip-path:inset(10% 0 80% 0)}100%{clip-path:inset(70% 0 20% 0)}}
+
+/* Tentacles */
+.co-tentacle{position:absolute;opacity:0;transition:opacity 1s ease}
+.co-tentacle.show{opacity:1}
+.co-tentacle svg{width:100%;height:100%}
+
+/* Sanity text */
+.co-sanity{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:2.5rem;color:#c0392b;text-shadow:0 0 20px rgba(192,57,43,.8),0 0 60px rgba(192,57,43,.4);opacity:0;letter-spacing:8px;text-transform:uppercase;white-space:nowrap}
+.co-sanity.show{animation:sanityFlicker 1.5s ease forwards}
+@keyframes sanityFlicker{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  10%{opacity:1}
+  15%{opacity:0}
+  20%{opacity:.8;transform:translate(-48%,-52%) scale(1.05)}
+  25%{opacity:0}
+  35%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  45%{opacity:.3;filter:blur(2px)}
+  55%{opacity:.9;filter:blur(0)}
+  65%{opacity:1;transform:translate(-50%,-50%) scale(1.1);text-shadow:0 0 40px rgba(192,57,43,1),0 0 100px rgba(192,57,43,.6)}
+  80%{opacity:.7}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.3);filter:blur(8px)}
+}
+
+/* Red vignette */
+.co-vignette{position:absolute;inset:0;opacity:0;transition:opacity 1s;box-shadow:inset 0 0 150px 60px rgba(107,26,26,0),inset 0 0 300px 120px rgba(0,0,0,.8);pointer-events:none}
+.co-vignette.show{box-shadow:inset 0 0 150px 60px rgba(107,26,26,.4),inset 0 0 300px 120px rgba(0,0,0,.9);opacity:1}
+
+/* Shake */
+.co-shake{animation:coShake .5s ease}
+@keyframes coShake{
+  0%,100%{transform:translate(0)}
+  10%{transform:translate(-8px,6px)}
+  20%{transform:translate(6px,-8px)}
+  30%{transform:translate(-6px,4px)}
+  40%{transform:translate(8px,-6px)}
+  50%{transform:translate(-4px,8px)}
+  60%{transform:translate(6px,-4px)}
+  70%{transform:translate(-8px,6px)}
+  80%{transform:translate(4px,-8px)}
+  90%{transform:translate(-6px,4px)}
+}
+
+/* Whisper text particles */
+.co-whisper{position:absolute;font-family:'Cinzel',serif;color:rgba(212,197,160,.3);font-size:.7rem;letter-spacing:2px;opacity:0;pointer-events:none;white-space:nowrap}
+.co-whisper.show{animation:whisperFade 3s ease forwards}
+@keyframes whisperFade{
+  0%{opacity:0;transform:translateY(10px) scale(.9)}
+  20%{opacity:.5}
+  80%{opacity:.3}
+  100%{opacity:0;transform:translateY(-30px) scale(1.1)}
+}
+
+/* Final card reveal */
+.co-reveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1s ease}
+.co-reveal.show{opacity:1}
+.co-reveal-card{background:var(--card);border:2px solid var(--teal);padding:30px;max-width:900px;width:90%;max-height:85vh;overflow-y:auto;box-shadow:0 0 60px rgba(26,107,90,.3),0 0 120px rgba(45,90,61,.15),inset 0 0 30px rgba(0,0,0,.5);animation:cardPulse 3s ease-in-out infinite}
+@keyframes cardPulse{
+  0%,100%{box-shadow:0 0 60px rgba(26,107,90,.3),0 0 120px rgba(45,90,61,.15),inset 0 0 30px rgba(0,0,0,.5)}
+  50%{box-shadow:0 0 80px rgba(26,107,90,.5),0 0 160px rgba(45,90,61,.25),inset 0 0 40px rgba(0,0,0,.3)}
+}
+.co-reveal-card::-webkit-scrollbar{width:4px}
+.co-reveal-card::-webkit-scrollbar-thumb{background:var(--teal)}
+
+/* Close button */
+.co-close{position:absolute;top:20px;right:30px;z-index:10;background:none;border:1px solid var(--border2);color:var(--sec);width:40px;height:40px;font-size:1.2rem;cursor:pointer;font-family:'Cinzel',serif;transition:all .3s;display:none}
+.co-close.show{display:block}
+.co-close:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 15px rgba(184,150,12,.3)}
+
+/* Eye pupil animation */
+.co-pupil{animation:pupilShift 4s ease-in-out infinite}
+@keyframes pupilShift{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(3px,-2px)}
+  50%{transform:translate(-2px,3px)}
+  75%{transform:translate(2px,1px)}
+}
+
+/* Iris pulse */
+.co-iris{animation:irisPulse 2s ease-in-out infinite}
+@keyframes irisPulse{
+  0%,100%{r:50}
+  50%{r:52}
+}
+
+/* Chromatic aberration on text */
+.co-chroma{position:relative}
+.co-chroma::before,.co-chroma::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+.co-chroma::before{color:rgba(192,57,43,.5);transform:translate(-2px,1px);clip-path:inset(0 0 0 0)}
+.co-chroma::after{color:rgba(26,107,90,.5);transform:translate(2px,-1px);clip-path:inset(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<!-- Cthulhu Revelation Overlay -->
+<div id="cthulhuOverlay">
+  <div class="co-bg"></div>
+
+  <!-- Giant Eye -->
+  <div class="co-eye" id="coEye">
+    <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="coIris" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" style="stop-color:#1a6b5a;stop-opacity:.95"/>
+          <stop offset="40%" style="stop-color:#0d3b30;stop-opacity:.95"/>
+          <stop offset="70%" style="stop-color:#2d5a3d;stop-opacity:.9"/>
+          <stop offset="100%" style="stop-color:#0a0a0f;stop-opacity:.95"/>
+        </radialGradient>
+        <radialGradient id="coSclera" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" style="stop-color:#d4c5a0;stop-opacity:.12"/>
+          <stop offset="80%" style="stop-color:#8a7e65;stop-opacity:.06"/>
+          <stop offset="100%" style="stop-color:#0a0a0f;stop-opacity:.2"/>
+        </radialGradient>
+        <filter id="coGlow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Eyelid top - animated (starts closed) -->
+      <path id="eyelidTop" d="M30 150 Q150 150 270 150" fill="#0a0a0f" opacity="1"/>
+      <!-- Sclera -->
+      <ellipse cx="150" cy="150" rx="120" ry="80" fill="url(#coSclera)" stroke="#2a2535" stroke-width="1.5"/>
+      <!-- Blood veins -->
+      <path d="M60 130 Q90 125 120 140" stroke="#6b1a1a" stroke-width=".5" fill="none" opacity=".4"/>
+      <path d="M65 155 Q95 150 125 148" stroke="#6b1a1a" stroke-width=".4" fill="none" opacity=".3"/>
+      <path d="M235 135 Q205 128 180 142" stroke="#6b1a1a" stroke-width=".5" fill="none" opacity=".4"/>
+      <path d="M230 160 Q200 155 175 150" stroke="#6b1a1a" stroke-width=".4" fill="none" opacity=".3"/>
+      <path d="M80 170 Q110 165 140 160" stroke="#6b1a1a" stroke-width=".3" fill="none" opacity=".25"/>
+      <path d="M220 170 Q190 168 160 162" stroke="#6b1a1a" stroke-width=".3" fill="none" opacity=".25"/>
+      <!-- Iris -->
+      <circle cx="150" cy="150" r="50" fill="url(#coIris)" filter="url(#coGlow)" class="co-iris"/>
+      <!-- Iris detail rings -->
+      <circle cx="150" cy="150" r="45" fill="none" stroke="#1a6b5a" stroke-width=".5" opacity=".4"/>
+      <circle cx="150" cy="150" r="38" fill="none" stroke="#0d3b30" stroke-width=".3" opacity=".3"/>
+      <circle cx="150" cy="150" r="30" fill="none" stroke="#2d5a3d" stroke-width=".3" opacity=".3"/>
+      <!-- Pupil -->
+      <g class="co-pupil">
+        <ellipse cx="150" cy="150" rx="18" ry="38" fill="#0a0a0f"/>
+        <!-- Pupil highlight -->
+        <ellipse cx="140" cy="138" rx="5" ry="8" fill="#fff" opacity=".35"/>
+        <circle cx="160" cy="160" r="2" fill="#fff" opacity=".15"/>
+      </g>
+      <!-- Eyelid bottom - animated (starts closed) -->
+      <path id="eyelidBot" d="M30 150 Q150 150 270 150" fill="#0a0a0f" opacity="1"/>
+    </svg>
+  </div>
+
+  <!-- Glitch layer -->
+  <div class="co-glitch" id="coGlitch"></div>
+
+  <!-- Tentacles -->
+  <div class="co-tentacle" id="coTentL1" style="left:-5%;bottom:-10%;width:40%;height:60%"></div>
+  <div class="co-tentacle" id="coTentL2" style="left:-3%;top:10%;width:35%;height:55%"></div>
+  <div class="co-tentacle" id="coTentR1" style="right:-5%;bottom:-10%;width:40%;height:60%"></div>
+  <div class="co-tentacle" id="coTentR2" style="right:-3%;top:5%;width:35%;height:55%"></div>
+  <div class="co-tentacle" id="coTentB1" style="left:30%;bottom:-5%;width:40%;height:50%"></div>
+
+  <!-- Red vignette -->
+  <div class="co-vignette" id="coVignette"></div>
+
+  <!-- Sanity text -->
+  <div class="co-sanity" id="coSanity">SANITY LOST</div>
+
+  <!-- Whisper particles -->
+  <div id="coWhispers"></div>
+
+  <!-- Card reveal -->
+  <div class="co-reveal" id="coReveal">
+    <div class="co-reveal-card" id="coRevealCard"></div>
+  </div>
+
+  <!-- Close button -->
+  <button class="co-close" id="coClose" onclick="closeRevelation()">✕</button>
+</div>
+
+<div class="wrap">
+  <div class="hdr">
+    <div class="eye"><svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ig" cx="50%" cy="50%" r="50%"><stop offset="0%" style="stop-color:#1a6b5a;stop-opacity:.9"/><stop offset="60%" style="stop-color:#0d3b30;stop-opacity:.9"/><stop offset="100%" style="stop-color:#0a0a0f;stop-opacity:.9"/></radialGradient></defs><ellipse cx="40" cy="40" rx="35" ry="25" fill="#d4c5a0" opacity=".12" stroke="#2a2535" stroke-width="1"/><circle cx="40" cy="40" r="16" fill="url(#ig)"/><ellipse cx="40" cy="40" rx="6" ry="12" fill="#0a0a0f"/><circle cx="36" cy="36" r="2" fill="#fff" opacity=".5"/><path d="M20 55Q15 70 25 75" stroke="#2a2535" fill="none" stroke-width="2" opacity=".3"/><path d="M60 55Q65 70 55 75" stroke="#2a2535" fill="none" stroke-width="2" opacity=".3"/><path d="M30 58Q22 72 30 78" stroke="#2a2535" fill="none" stroke-width="1.5" opacity=".2"/><path d="M50 58Q58 72 50 78" stroke="#2a2535" fill="none" stroke-width="1.5" opacity=".2"/></svg></div>
+    <h1>Call of Cthulhu</h1>
+    <div class="sub">Investigator Character Generator</div>
+  </div>
+
+  <!-- Era -->
+  <div class="sec">
+    <div class="stitle">I. 时代选择 / Select Era</div>
+    <div class="era-t"><div class="et on" data-era="1920s" onclick="selectEra('1920s')">1920s 经典</div><div class="et" data-era="gaslight" onclick="selectEra('gaslight')">煤气灯 1890s</div><div class="et" data-era="modern" onclick="selectEra('modern')">现代</div></div>
+    <div class="db" id="eraDesc"></div>
+  </div>
+
+  <!-- Basic Info -->
+  <div class="sec">
+    <div class="stitle">II. 基本信息 / Basic Information</div>
+    <div class="g2">
+      <div class="fg"><label class="fl">姓名 / Name</label><input type="text" class="fi" id="charName" placeholder="输入调查员姓名..."></div>
+      <div class="fg"><label class="fl">性别 / Gender</label><select class="fs" id="charGender"><option value="">-- 选择 --</option><option value="male">男性</option><option value="female">女性</option><option value="other">其他</option></select></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">年龄 / Age</label><select class="fs" id="charAge" onchange="applyAgeEffects()"><option value="">-- 选择年龄 --</option></select><div class="ae" id="ageEffect"></div></div>
+      <div class="fg"><label class="fl">居住地 / Residence</label><input type="text" class="fi" id="charRes" placeholder="阿卡姆、伦敦..."></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">出生地 / Birthplace</label><input type="text" class="fi" id="charBirth" placeholder="波士顿、因斯茅斯..."></div>
+      <div class="fg"><label class="fl">形象描述 / Appearance</label><input type="text" class="fi" id="charApp2" placeholder="简短描述外貌..."></div>
+    </div>
+  </div>
+
+  <!-- Attributes -->
+  <div class="sec">
+    <div class="stitle">III. 属性 / Attributes</div>
+    <div class="acts" style="margin-bottom:16px"><button class="btn btn1" onclick="rollAll()">掷骰生成属性</button><button class="btn btn2" onclick="quickAttrs()">快速开桌方案</button></div>
+    <div class="g4" id="attrGrid"></div>
+    <div class="ac" style="margin-top:12px" id="luckCard"><div class="an">幸运 LUCK</div><div class="av" id="valLUCK">--</div><div class="ah" id="halfLUCK"></div><div class="ad">3D6 x 5</div></div>
+    <div class="dg">
+      <div class="di hp"><div class="dl">生命值 HP</div><div class="dv" id="valHP">--</div></div>
+      <div class="di san"><div class="dl">理智值 SAN</div><div class="dv" id="valSAN">--</div></div>
+      <div class="di mp"><div class="dl">魔法值 MP</div><div class="dv" id="valMP">--</div></div>
+      <div class="di"><div class="dl">伤害加值 DB</div><div class="dv" id="valDB">--</div></div>
+      <div class="di"><div class="dl">体格 BUILD</div><div class="dv" id="valBLD">--</div></div>
+      <div class="di"><div class="dl">移动速度 MOV</div><div class="dv" id="valMOV">--</div></div>
+    </div>
+  </div>
+
+  <!-- Occupation -->
+  <div class="sec">
+    <div class="stitle">IV. 职业 / Occupation</div>
+    <div class="fg"><label class="fl">选择职业</label><select class="fs" id="charOcc" onchange="showOccDesc()"><option value="">-- 选择职业 --</option></select></div>
+    <div class="db" id="occDesc"></div>
+    <div style="margin-top:14px"><div class="fl" style="margin-bottom:6px">本职技能 / Occupational Skills</div><div class="tags" id="occSkills"></div></div>
+    <div class="g2" style="margin-top:12px">
+      <div class="fg"><div class="fl">本职技能点</div><div class="sf"><div class="sv" id="occPts">--</div></div></div>
+      <div class="fg"><div class="fl">兴趣技能点</div><div class="sf"><div class="sv" id="intPts">--</div></div></div>
+    </div>
+    <div style="margin-top:12px"><div class="fl" style="margin-bottom:6px">信用评级 / Credit Rating</div>
+      <div class="crd"><div class="cl" id="crLabel">--</div><div class="cb"><div class="cf" id="crFill" style="width:0"></div></div><div style="font-size:.8rem" id="crRange">--</div></div>
+    </div>
+  </div>
+
+  <!-- Equipment -->
+  <div class="sec">
+    <div class="stitle">V. 装备与物品 / Equipment</div>
+    <div class="fg"><label class="fl">武器选择 / Weapon</label><select class="fs" id="weapSel" onchange="showWeapDesc()"><option value="">-- 选择武器 --</option></select><div class="db" id="weapDesc"></div></div>
+    <div class="fg"><label class="fl">装备选择 / Equipment</label><select class="fs" id="eqSel" onchange="showEqDesc()"><option value="">-- 选择装备 --</option></select><div class="db" id="eqDesc"></div></div>
+    <div style="margin-top:8px"><div class="fl" style="margin-bottom:4px">已选装备</div><div class="tags" id="selEqs"></div></div>
+    <div class="g2" style="margin-top:12px">
+      <div class="fg"><div class="fl">现金 / Cash</div><div class="sf"><div class="sv" id="cashVal">--</div></div></div>
+      <div class="fg"><div class="fl">消费水平 / Spending</div><div class="sf"><div class="sv" id="spendVal">--</div></div></div>
+    </div>
+  </div>
+
+  <!-- Background -->
+  <div class="sec">
+    <div class="stitle">VI. 背景故事 / Background</div>
+    <div class="g2">
+      <div class="fg"><label class="fl">思想与信念</label><input type="text" class="fi" id="bgI" placeholder="你的调查员相信什么..."></div>
+      <div class="fg"><label class="fl">重要之人</label><input type="text" class="fi" id="bgP" placeholder="谁最重要..."></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="fl">意义非凡之地</label><input type="text" class="fi" id="bgL" placeholder="最重要的地方..."></div>
+      <div class="fg"><label class="fl">宝贵之物</label><input type="text" class="fi" id="bgT" placeholder="最珍视的物品..."></div>
+    </div>
+    <div class="fg"><label class="fl">特质</label><input type="text" class="fi" id="bgTr" placeholder="有什么特别之处..."></div>
+  </div>
+
+  <div class="acts"><button class="btn btn3" onclick="randomAll()">随机生成调查员</button><button class="btn btn1" onclick="genSheet()">生成角色卡</button><button class="btn btn2" onclick="resetAll()">重置</button></div>
+
+  <!-- Sheet Output -->
+  <div class="sheet" id="charSheet"><div class="sht">调查员档案 / Investigator Dossier</div><div id="sheetC"></div></div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
