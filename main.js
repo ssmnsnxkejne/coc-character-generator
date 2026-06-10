@@ -1,5 +1,6 @@
 // =============================================
 // COC 7th Edition Character Generator - Data & Logic
+// Enhanced with scroll animations, counting effects, and atmospheric interactions
 // =============================================
 
 let currentEra = '1920s';
@@ -233,16 +234,37 @@ document.addEventListener('DOMContentLoaded', () => {
   initParticles();
   initAgeDropdown();
   updateEraContent();
+  initScrollReveal();
 });
 
+// ---- Scroll Reveal with IntersectionObserver ----
+function initScrollReveal(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, idx) => {
+      if(entry.isIntersecting){
+        // Stagger the reveal based on index
+        const el = entry.target;
+        const delay = Array.from(document.querySelectorAll('[data-reveal]')).indexOf(el) * 80;
+        setTimeout(() => el.classList.add('visible'), Math.min(delay, 400));
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+}
+
+// ---- Enhanced Particles ----
 function initParticles(){
   const c = document.getElementById('particles');
-  for(let i=0;i<30;i++){
+  const types = ['dust','ash','spore'];
+  for(let i=0;i<45;i++){
     const p = document.createElement('div');
-    p.className='pt';
-    p.style.left=Math.random()*100+'%';
-    p.style.animationDelay=Math.random()*8+'s';
-    p.style.animationDuration=(6+Math.random()*6)+'s';
+    const type = types[Math.floor(Math.random()*types.length)];
+    p.className = `pt ${type}`;
+    p.style.left = Math.random()*100+'%';
+    p.style.animationDelay = Math.random()*10+'s';
+    p.style.animationDuration = (8+Math.random()*8)+'s';
     c.appendChild(p);
   }
 }
@@ -271,7 +293,6 @@ function selectEra(era){
 }
 
 function updateEraContent(){
-  // Occupations
   const occSel=document.getElementById('charOcc');
   const occs=OCC[currentEra];
   occSel.innerHTML='<option value="">-- 选择职业 --</option>';
@@ -280,7 +301,6 @@ function updateEraContent(){
     o.value=k; o.textContent=k;
     occSel.appendChild(o);
   });
-  // Weapons
   const wSel=document.getElementById('weapSel');
   wSel.innerHTML='<option value="">-- 选择武器 --</option>';
   Object.keys(WEAPONS[currentEra]).forEach(k=>{
@@ -288,7 +308,6 @@ function updateEraContent(){
     o.value=k; o.textContent=k;
     wSel.appendChild(o);
   });
-  // Equipment
   const eSel=document.getElementById('eqSel');
   eSel.innerHTML='<option value="">-- 选择装备 --</option>';
   EQUIPMENT[currentEra].forEach((eq,i)=>{
@@ -301,9 +320,14 @@ function updateEraContent(){
 }
 
 // =============================================
-// ATTRIBUTE ROLLING
+// ATTRIBUTE ROLLING - Enhanced with animations
 // =============================================
 function rollAll(){
+  // Add dice shake effect to the section
+  const sec = document.getElementById('attrGrid').closest('.sec');
+  sec.classList.add('rng');
+  setTimeout(() => sec.classList.remove('rng'), 400);
+
   attrs.STR=roll3d6()*5;
   attrs.CON=roll3d6()*5;
   attrs.SIZ=roll2d6p6()*5;
@@ -313,23 +337,95 @@ function rollAll(){
   attrs.POW=roll3d6()*5;
   attrs.EDU=roll2d6p6()*5;
   attrs.LUCK=roll3d6()*5;
-  renderAttrs();
-  calcDerived();
-  updateOccupationInfo();
-  updateCashInfo();
+
+  // Delayed render for dramatic effect
+  renderAttrsAnimated();
+  setTimeout(() => {
+    calcDerived();
+    updateOccupationInfo();
+    updateCashInfo();
+  }, 800);
 }
 
 function quickAttrs(){
+  const sec = document.getElementById('attrGrid').closest('.sec');
+  sec.classList.add('rng');
+  setTimeout(() => sec.classList.remove('rng'), 300);
+
   const vals=[40,50,50,50,60,60,70,80];
-  // Shuffle
   for(let i=vals.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));[vals[i],vals[j]]=[vals[j],vals[i]]; }
   attrs.STR=vals[0];attrs.CON=vals[1];attrs.SIZ=vals[2];attrs.DEX=vals[3];
   attrs.APP=vals[4];attrs.INT=vals[5];attrs.POW=vals[6];attrs.EDU=vals[7];
   attrs.LUCK=roll3d6()*5;
-  renderAttrs();
-  calcDerived();
-  updateOccupationInfo();
-  updateCashInfo();
+
+  renderAttrsAnimated();
+  setTimeout(() => {
+    calcDerived();
+    updateOccupationInfo();
+    updateCashInfo();
+  }, 800);
+}
+
+// ---- Animated attribute rendering with count-up ----
+function renderAttrsAnimated(){
+  const grid=document.getElementById('attrGrid');
+  const attrDefs=[
+    {key:'STR',name:'力量 STR',dice:'3D6 x 5'},
+    {key:'CON',name:'体质 CON',dice:'3D6 x 5'},
+    {key:'SIZ',name:'体型 SIZ',dice:'(2D6+6) x 5'},
+    {key:'DEX',name:'敏捷 DEX',dice:'3D6 x 5'},
+    {key:'APP',name:'外貌 APP',dice:'3D6 x 5'},
+    {key:'INT',name:'智力 INT',dice:'(2D6+6) x 5'},
+    {key:'POW',name:'意志 POW',dice:'3D6 x 5'},
+    {key:'EDU',name:'教育 EDU',dice:'(2D6+6) x 5'}
+  ];
+  grid.innerHTML='';
+  attrDefs.forEach((a,i)=>{
+    const v=attrs[a.key];
+    const card=document.createElement('div');
+    card.className='ac entering';
+    card.style.animationDelay=(i*60)+'ms';
+    card.innerHTML=`<div class="an">${a.name}</div><div class="av" data-target="${v||0}">--</div><div class="ah">${v?Math.floor(v/2)+' / '+Math.floor(v/5):''}</div><div class="ad">${a.dice}</div>`;
+    grid.appendChild(card);
+
+    // Count-up animation for value
+    if(v){
+      const valEl = card.querySelector('.av');
+      valEl.classList.add('val-glow');
+      animateValue(valEl, 0, v, 500 + i*50);
+    }
+  });
+
+  // Luck card animation
+  const luckCard = document.getElementById('luckCard');
+  luckCard.classList.add('roll-flash');
+  setTimeout(() => luckCard.classList.remove('roll-flash'), 600);
+
+  const lv=attrs.LUCK;
+  const luckEl = document.getElementById('valLUCK');
+  luckEl.classList.add('val-glow');
+  animateValue(luckEl, 0, lv, 600);
+  document.getElementById('halfLUCK').textContent=lv?Math.floor(lv/2)+' / '+Math.floor(lv/5):'';
+}
+
+// ---- Number count-up animation ----
+function animateValue(el, start, end, duration){
+  if(!end){el.textContent='--';return;}
+  const startTime = performance.now();
+  function update(currentTime){
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1-progress, 3);
+    const current = Math.floor(start + (end - start) * eased);
+    el.textContent = current;
+    if(progress < 1) requestAnimationFrame(update);
+    else {
+      el.textContent = end;
+      setTimeout(() => el.classList.remove('val-glow'), 800);
+    }
+  }
+  requestAnimationFrame(update);
 }
 
 function renderAttrs(){
@@ -356,13 +452,16 @@ function renderAttrs(){
 
 function calcDerived(){
   if(!attrs.STR) return;
-  // HP
   const hp=Math.floor((attrs.SIZ+attrs.CON)/10);
-  document.getElementById('valHP').textContent=hp;
-  // SAN = POW
-  document.getElementById('valSAN').textContent=attrs.POW;
-  // MP = POW/5
-  document.getElementById('valMP').textContent=Math.floor(attrs.POW/5);
+  const sanEl = document.getElementById('valSAN');
+  const hpEl = document.getElementById('valHP');
+  const mpEl = document.getElementById('valMP');
+
+  // Animated derived stats
+  animateValue(hpEl, parseInt(hpEl.textContent)||0, hp, 400);
+  animateValue(sanEl, parseInt(sanEl.textContent)||0, attrs.POW, 400);
+  animateValue(mpEl, parseInt(mpEl.textContent)||0, Math.floor(attrs.POW/5), 400);
+
   // DB & Build
   const ss=attrs.STR+attrs.SIZ;
   let db,bld;
@@ -375,12 +474,11 @@ function calcDerived(){
   else{const extra=Math.floor((ss-284)/80);db=`+${3+extra}D6`;bld=3+extra+''}
   document.getElementById('valDB').textContent=db;
   document.getElementById('valBLD').textContent=bld;
-  // MOV
+
   let mov;
   if(attrs.DEX<attrs.SIZ&&attrs.STR<attrs.SIZ) mov=7;
   else if(attrs.DEX>=attrs.SIZ||attrs.STR>=attrs.SIZ) mov=8;
   if(attrs.DEX>attrs.SIZ&&attrs.STR>attrs.SIZ) mov=9;
-  // Age effects on MOV
   const age=parseInt(document.getElementById('charAge').value);
   if(age){const ag=ageGroup(age);if(ageEffects[ag]) mov=Math.max(1,mov-ageEffects[ag].mov);}
   document.getElementById('valMOV').textContent=mov;
@@ -413,10 +511,14 @@ function showOccDesc(){
   const occ=OCC[currentEra][name];
   box.innerHTML=`<div class="dt">${name}</div><p>${occ.desc}</p><p style="margin-top:8px;font-size:.8rem;color:var(--sec)">信用评级范围：${occ.credit}% | 技能点计算：${occ.credit==='30-70'||occ.credit==='9-50'?'见具体职业':'教育x4等'}</p>`;
   box.classList.add('show');
-  // Skills
   tags.innerHTML='';
-  occ.skills.forEach(s=>{tags.innerHTML+=`<span class="tag">${s}</span>`;});
-  // Points
+  occ.skills.forEach((s,i)=>{
+    const tag = document.createElement('span');
+    tag.className='tag';
+    tag.textContent=s;
+    tag.style.animationDelay=(i*40)+'ms';
+    tags.appendChild(tag);
+  });
   updateOccupationInfo();
   updateCashInfo();
 }
@@ -429,10 +531,8 @@ function updateOccupationInfo(){
   const ip=attrs.INT*2;
   document.getElementById('occPts').textContent=op;
   document.getElementById('intPts').textContent=ip;
-  // Credit
   const cr=occ.credit;
   document.getElementById('crRange').textContent=cr+'%';
-  // Calculate approximate fill
   const parts=cr.split('-');
   const lo=parseInt(parts[0]),hi=parseInt(parts[1]||parts[0]);
   const mid=(lo+hi)/2;
@@ -484,7 +584,6 @@ function showEqDesc(){
   const eq=EQUIPMENT[currentEra][parseInt(idx)];
   box.innerHTML=`<div class="dt">${eq.name}</div><p>${eq.desc}</p><div style="margin-top:6px;font-size:.8rem;color:var(--sec)">价格：${eq.cost}</div>`;
   box.classList.add('show');
-  // Add to selected
   if(!selectedEquips.find(e=>e.name===eq.name)){
     selectedEquips.push(eq);
     renderEquips();
@@ -496,7 +595,14 @@ function renderEquips(){
   if(selectedEquips.length===0){c.innerHTML='<span style="font-size:.8rem;color:var(--dim)">尚未选择装备</span>';return;}
   c.innerHTML='';
   selectedEquips.forEach((eq,i)=>{
-    c.innerHTML+=`<span class="tag w" style="cursor:pointer" onclick="removeEquip(${i})" title="点击移除">${eq.name} (${eq.cost}) x</span>`;
+    const tag = document.createElement('span');
+    tag.className='tag w';
+    tag.style.cursor='pointer';
+    tag.style.animationDelay=(i*50)+'ms';
+    tag.textContent=`${eq.name} (${eq.cost}) x`;
+    tag.title='点击移除';
+    tag.onclick=()=>removeEquip(i);
+    c.appendChild(tag);
   });
 }
 
@@ -541,7 +647,7 @@ function randomAll(){
   const occKeys=Object.keys(OCC[currentEra]);
   document.getElementById('charOcc').value=pick(occKeys);
   showOccDesc();
-  // Weapon (random)
+  // Weapon (Random)
   const weapKeys=Object.keys(WEAPONS[currentEra]).filter(k=>k!=='无需武器');
   document.getElementById('weapSel').value=pick(weapKeys);
   showWeapDesc();
@@ -583,7 +689,6 @@ function genSheet(){
   html+=sf('职业',occ)+sf('居住地',res)+sf('出生地',birth)+sf('武器',weap);
   html+=`</div>`;
 
-  // Attributes
   html+=`<div style="margin:16px 0 8px;font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:1px">ATTRIBUTES / 属性</div>`;
   html+=`<div class="g4" style="gap:8px">`;
   ['STR:力量','CON:体质','SIZ:体型','DEX:敏捷','APP:外貌','INT:智力','POW:意志','EDU:教育'].forEach(s=>{
@@ -593,7 +698,6 @@ function genSheet(){
   });
   html+=`</div>`;
 
-  // Derived
   html+=`<div style="margin:12px 0 8px;font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:1px">DERIVED / 衍生属性</div>`;
   html+=`<div class="dg" style="gap:8px">`;
   html+=`<div class="di hp"><div class="dl">HP</div><div class="dv" style="font-size:1.1rem">${document.getElementById('valHP').textContent}</div></div>`;
@@ -605,7 +709,6 @@ function genSheet(){
   html+=`<div class="di"><div class="dl">LUCK</div><div class="dv" style="font-size:1.1rem">${attrs.LUCK||'--'}</div></div>`;
   html+=`</div>`;
 
-  // Skills
   if(occ!=='未定'){
     const occData=OCC[currentEra][occ];
     html+=`<div style="margin:12px 0 8px;font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:1px">SKILLS / 技能</div>`;
@@ -618,7 +721,6 @@ function genSheet(){
     html+=`</div>`;
   }
 
-  // Credit & Cash
   html+=`<div style="margin:12px 0 8px;font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:1px">FINANCES / 财务</div>`;
   html+=`<div class="g3" style="gap:8px">`;
   html+=sf('信用评级',document.getElementById('crLabel').textContent+' ('+document.getElementById('crRange').textContent+')');
@@ -626,7 +728,6 @@ function genSheet(){
   html+=sf('消费水平',document.getElementById('spendVal').textContent);
   html+=`</div>`;
 
-  // Equipment
   html+=`<div style="margin:12px 0 8px;font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:1px">EQUIPMENT / 装备</div>`;
   if(weap!=='无'&&weap){
     const w=WEAPONS[currentEra][weap];
@@ -637,7 +738,6 @@ function genSheet(){
   if(selectedEquips.length===0) html+='<span style="font-size:.8rem;color:var(--dim)">无额外装备</span>';
   html+=`</div>`;
 
-  // Background
   html+=`<div style="margin:12px 0 8px;font-family:'Cinzel',serif;color:var(--gold);font-size:.9rem;letter-spacing:1px">BACKGROUND / 背景</div>`;
   html+=`<div class="g2" style="gap:8px">`;
   html+=sf('思想与信念',document.getElementById('bgI').value||'--');
@@ -647,7 +747,6 @@ function genSheet(){
   html+=`</div>`;
   html+=sf('特质',document.getElementById('bgTr').value||'--');
 
-  // Store sheet HTML and trigger animation
   window._sheetHTML = html;
   triggerRevelation();
 }
@@ -736,18 +835,16 @@ function triggerRevelation(){
   whispers.innerHTML = '';
   document.querySelectorAll('.co-tentacle').forEach(t=>t.className='co-tentacle');
 
-  // Reset eyelids to closed position
   const eyelidTop = document.getElementById('eyelidTop');
   const eyelidBot = document.getElementById('eyelidBot');
   eyelidTop.setAttribute('d','M30 150 Q150 150 270 150');
   eyelidBot.setAttribute('d','M30 150 Q150 150 270 150');
 
-  // Phase 1: Dark screen appears (0ms)
+  // Phase 1: Dark screen
   ov.classList.add('active');
 
-  // Phase 2: Eye begins to open (800ms) - eyelids animate apart
+  // Phase 2: Eye opens
   animTimers.push(setTimeout(()=>{
-    // Animate eyelid opening via SMIL-like steps
     animateEyelid(eyelidTop, [
       'M30 150 Q150 150 270 150',
       'M30 145 Q150 100 270 145',
@@ -763,15 +860,14 @@ function triggerRevelation(){
     eye.classList.add('open');
   }, 800));
 
-  // Phase 3: Eye fully open, add glow (2200ms)
+  // Phase 3: Eye glow
   animTimers.push(setTimeout(()=>{
     eye.classList.add('wide');
   }, 2200));
 
-  // Phase 4: Glitch starts (2500ms)
+  // Phase 4: Glitch
   animTimers.push(setTimeout(()=>{
     glitch.classList.add('show');
-    // Generate random glitch lines
     for(let i=0;i<15;i++){
       const line = document.createElement('div');
       line.className = 'g-line';
@@ -790,7 +886,7 @@ function triggerRevelation(){
     }
   }, 2500));
 
-  // Phase 5: Tentacles emerge (2800ms)
+  // Phase 5: Tentacles
   animTimers.push(setTimeout(()=>{
     generateTentacleSVG('coTentL1','left','bottom');
     generateTentacleSVG('coTentL2','left','top');
@@ -802,10 +898,9 @@ function triggerRevelation(){
     });
   }, 2800));
 
-  // Phase 6: Vignette & whispers (3200ms)
+  // Phase 6: Vignette & whispers
   animTimers.push(setTimeout(()=>{
     vignette.classList.add('show');
-    // Spawn whisper texts
     for(let i=0;i<8;i++){
       const w = document.createElement('div');
       w.className = 'co-whisper';
@@ -818,23 +913,22 @@ function triggerRevelation(){
     }
   }, 3200));
 
-  // Phase 7: Screen shake (3800ms)
+  // Phase 7: Shake
   animTimers.push(setTimeout(()=>{
     ov.querySelector('.co-bg').classList.add('co-shake');
   }, 3800));
 
-  // Phase 8: Sanity text (4000ms)
+  // Phase 8: Sanity text
   animTimers.push(setTimeout(()=>{
     const sanityTexts = ['SANITY LOST','理智崩溃','不可回头','真相显露'];
     sanity.textContent = pick(sanityTexts);
     sanity.classList.add('show');
   }, 4000));
 
-  // Phase 9: Eye burst + intense shake (5200ms)
+  // Phase 9: Burst
   animTimers.push(setTimeout(()=>{
     eye.classList.add('burst');
     ov.querySelector('.co-bg').classList.add('co-shake');
-    // More intense glitch
     glitch.innerHTML = '';
     for(let i=0;i<30;i++){
       const line = document.createElement('div');
@@ -856,9 +950,8 @@ function triggerRevelation(){
     }
   }, 5200));
 
-  // Phase 10: Fade to reveal card (5800ms)
+  // Phase 10: Reveal card
   animTimers.push(setTimeout(()=>{
-    // Hide everything except reveal
     glitch.className = 'co-glitch';
     sanity.className = 'co-sanity';
     vignette.className = 'co-vignette';
@@ -867,13 +960,12 @@ function triggerRevelation(){
     ov.querySelector('.co-bg').classList.remove('co-shake');
     ov.querySelector('.co-bg').style.background = 'rgba(0,0,0,.95)';
 
-    // Show card
     const card = document.getElementById('coRevealCard');
     card.innerHTML = `<div class="sht" style="margin-bottom:18px">调查员档案 / Investigator Dossier</div>${window._sheetHTML}`;
     reveal.classList.add('show');
   }, 5800));
 
-  // Phase 11: Show close button (6500ms)
+  // Phase 11: Close button
   animTimers.push(setTimeout(()=>{
     close.classList.add('show');
   }, 6500));
@@ -888,24 +980,19 @@ function closeRevelation(){
     ov.classList.remove('active');
     ov.style.transition = '';
     ov.style.opacity = '';
-    // Also show the inline sheet
     document.getElementById('sheetC').innerHTML = window._sheetHTML;
     document.getElementById('charSheet').classList.add('show');
     document.getElementById('charSheet').scrollIntoView({behavior:'smooth'});
   }, 500);
 }
 
-// Animate eyelid path via JS stepping
 function animateEyelid(el, paths, duration){
   const stepTime = duration / (paths.length - 1);
   paths.forEach((path, i) => {
-    setTimeout(()=>{
-      el.setAttribute('d', path);
-    }, i * stepTime);
+    setTimeout(()=>{ el.setAttribute('d', path); }, i * stepTime);
   });
 }
 
-// Generate tentacle SVG
 function generateTentacleSVG(id, side, vertPos){
   const el = document.getElementById(id);
   const w = 400, h = 600;
@@ -930,7 +1017,6 @@ function generateTentacleSVG(id, side, vertPos){
     const cp2y = isTop ? endY*0.7 : baseY-(baseY-endY)*0.7;
     const endX = baseX + sway2*0.5;
 
-    // Main tentacle path
     const strokeW = 3+Math.random()*5;
     const opacity = 0.15+Math.random()*0.2;
     const color = Math.random()>.6 ? '#1a6b5a' : Math.random()>.4 ? '#2d5a3d' : '#6b1a1a';
@@ -939,7 +1025,6 @@ function generateTentacleSVG(id, side, vertPos){
       stroke="${color}" stroke-width="${strokeW}" fill="none" opacity="${opacity}"
       stroke-linecap="round"/>`;
 
-    // Suction cups / smaller offshoots
     const numCups = 2+Math.floor(Math.random()*3);
     for(let j=0;j<numCups;j++){
       const t = 0.3+j*0.2;
@@ -949,7 +1034,6 @@ function generateTentacleSVG(id, side, vertPos){
       paths += `<circle cx="${px}" cy="${py}" r="${cupR}" fill="${color}" opacity="${opacity*0.6}"/>`;
     }
 
-    // Tiny writhing tip
     const tipSway = (Math.random()*30-15);
     paths += `<path d="M${endX} ${endY} Q${endX+tipSway} ${endY+(isTop?15:-15)} ${endX+tipSway*1.5} ${endY+(isTop?25:-25)}"
       stroke="${color}" stroke-width="${strokeW*0.5}" fill="none" opacity="${opacity*0.8}" stroke-linecap="round"/>`;
